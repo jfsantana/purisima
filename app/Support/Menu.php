@@ -32,7 +32,7 @@ final class Menu
             ['texto' => $usuario->rol === 'superadmin' ? 'Iglesias' : 'Iglesia', 'ruta' => 'admin.empresas.index', 'activo' => 'admin.empresas.*', 'icono' => 'iglesia'],
             ['texto' => 'Eventos', 'ruta' => 'admin.eventos.index', 'activo' => 'admin.eventos.*', 'icono' => 'evento'],
             ['texto' => 'Puestos', 'ruta' => 'admin.puestos.index', 'activo' => 'admin.puestos.*', 'icono' => 'puesto'],
-            ['texto' => 'Productos', 'ruta' => 'admin.productos.index', 'activo' => 'admin.productos.*', 'icono' => 'producto'],
+            ['texto' => 'Productos', 'ruta' => 'admin.productos.index', 'activo' => ['admin.productos.*', 'admin.categorias.*'], 'icono' => 'producto'],
             ['texto' => 'Equipo', 'ruta' => 'admin.usuarios.index', 'activo' => 'admin.usuarios.*', 'icono' => 'equipo'],
             ['texto' => 'Tarjetas', 'ruta' => 'admin.tarjetas.index', 'activo' => 'admin.tarjetas.*', 'icono' => 'qr'],
         ];

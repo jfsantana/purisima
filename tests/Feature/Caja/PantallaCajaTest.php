@@ -33,7 +33,7 @@ class PantallaCajaTest extends CasoCaja
         $this->assertSame('980.00', $datos['catalogo']['evento']['tasa']);
         $this->assertCount(6, $datos['catalogo']['productos']);
         $this->assertSame(
-            ['id' => $this->torta->id, 'nombre' => 'Porción de torta', 'puesto' => 'Puesto 1 - Comida y Tortas', 'precio' => '2.00'],
+            ['id' => $this->torta->id, 'nombre' => 'Porción de torta', 'puesto' => 'Puesto 1 - Comida y Tortas', 'categoria' => null, 'precio' => '2.00'],
             collect($datos['catalogo']['productos'])->firstWhere('id', $this->torta->id),
         );
         $this->assertStringContainsString('html5-qrcode/2.3.8', $datos['librerias']['escaner']['src']);

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CategoriaController;
 use App\Http\Controllers\Admin\EmpresaController;
 use App\Http\Controllers\Admin\EventoController;
 use App\Http\Controllers\Admin\ProductoController;
@@ -67,6 +68,11 @@ Route::middleware('auth')->group(function () {
 
             Route::resource('puestos', AdminPuestoController::class)->except('show')->whereNumber('puesto');
             Route::resource('productos', ProductoController::class)->except('show')->whereNumber('producto');
+
+            Route::resource('categorias', CategoriaController::class)->only(['index', 'store', 'edit', 'update', 'destroy'])->whereNumber('categoria');
+            Route::post('categorias/sugeridas', [CategoriaController::class, 'sugeridas'])->name('categorias.sugeridas');
+            Route::post('categorias/{categoria}/mover/{direccion}', [CategoriaController::class, 'mover'])
+                ->whereNumber('categoria')->whereIn('direccion', ['arriba', 'abajo'])->name('categorias.mover');
             Route::resource('usuarios', UsuarioController::class)->except('show')->whereNumber('usuario');
 
             Route::get('tarjetas', [TarjetaController::class, 'index'])->name('tarjetas.index');

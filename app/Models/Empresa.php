@@ -33,6 +33,11 @@ class Empresa extends Model
         return $this->hasOne(Evento::class)->where('activo', true)->latest('fecha_evento');
     }
 
+    public function categorias(): HasMany
+    {
+        return $this->hasMany(Categoria::class);
+    }
+
     public function usuarios(): HasMany
     {
         return $this->hasMany(User::class);

@@ -19,6 +19,8 @@ function iniciarCaja(raiz) {
     let codigoPendiente = null;
     let enviando = false;
     let sinConfirmar = false;
+    // Filtro de productos: 'todas', el id de una categoría u 'otros' (sin categoría).
+    let categoria = 'todas';
 
     // ---------- Dinero (en centavos, con las mismas fórmulas que el servidor) ----------
     const centavos = (monto) => Math.round(Number(monto) * 100);
@@ -48,6 +50,8 @@ function iniciarCaja(raiz) {
             const precio = centavos(producto.precio);
 
             ficha.dataset.id = producto.id;
+            ficha.dataset.categoria = producto.categoria ?? 'otros';
+            ficha.dataset.busqueda = sinAcentos(producto.nombre);
             $('[data-nombre]', ficha).textContent = producto.nombre;
             $('[data-puesto]', ficha).textContent = producto.puesto;
             $('[data-precio]', ficha).textContent = dolares(precio);
@@ -67,7 +71,9 @@ function iniciarCaja(raiz) {
             avisar('La tasa de este evento es 1,00: los montos en Bs. no están convertidos. Pide al administrador que la configure antes de cobrar.');
         }
 
+        dibujarCategorias();
         actualizarTotales();
+        filtrar();
     };
 
     const actualizarTotales = () => {
@@ -87,7 +93,89 @@ function iniciarCaja(raiz) {
         $('[data-unidades]').textContent = `${cuantos} ${cuantos === 1 ? 'producto' : 'productos'}`;
         $('[data-cobrar]').disabled = cuantos === 0;
         $('[data-vaciar]').disabled = cuantos === 0;
+        contarPorCategoria();
     };
+
+    // ---------- Filtro por categoría y nombre ----------
+    const barraCategorias = $('[data-categorias]');
+    const buscador = $('#buscar-producto');
+
+    const dibujarCategorias = () => {
+        const opciones = catalogo.categorias.map((opcion) => ({ clave: String(opcion.id), nombre: opcion.nombre }));
+
+        if (opciones.length && catalogo.productos.some((producto) => producto.categoria === null)) {
+            opciones.push({ clave: 'otros', nombre: 'Otros' });
+        }
+
+        // La categoría elegida pudo desaparecer al actualizarse el catálogo.
+        if (!opciones.some((opcion) => opcion.clave === categoria)) {
+            categoria = 'todas';
+        }
+
+        barraCategorias.hidden = opciones.length === 0;
+        barraCategorias.replaceChildren(...(opciones.length ? [{ clave: 'todas', nombre: 'Todas' }, ...opciones] : []).map((opcion) => {
+            const boton = $('[data-plantilla-categoria]').content.firstElementChild.cloneNode(true);
+
+            boton.dataset.clave = opcion.clave;
+            $('[data-nombre]', boton).textContent = opcion.nombre;
+
+            return boton;
+        }));
+    };
+
+    const filtrar = () => {
+        const texto = sinAcentos(buscador.value.trim());
+        let visibles = 0;
+
+        rejilla.querySelectorAll('li').forEach((ficha) => {
+            const coincide = (categoria === 'todas' || ficha.dataset.categoria === categoria) && ficha.dataset.busqueda.includes(texto);
+
+            ficha.hidden = !coincide;
+            visibles += coincide ? 1 : 0;
+        });
+
+        barraCategorias.querySelectorAll('button').forEach((boton) => {
+            boton.setAttribute('aria-pressed', String(boton.dataset.clave === categoria));
+        });
+        $('[data-sin-coincidencias]').hidden = visibles > 0 || catalogo.productos.length === 0;
+    };
+
+    // Cuántas unidades del pedido hay en cada categoría, aunque el filtro las oculte.
+    function contarPorCategoria() {
+        const lista = productos();
+        const cuentas = new Map();
+
+        pedido.forEach((cantidad, id) => {
+            const clave = String(lista.get(id).categoria ?? 'otros');
+
+            cuentas.set(clave, (cuentas.get(clave) ?? 0) + cantidad);
+        });
+
+        barraCategorias.querySelectorAll('button').forEach((boton) => {
+            const marca = $('[data-marcados]', boton);
+            const cantidad = boton.dataset.clave === 'todas' ? 0 : (cuentas.get(boton.dataset.clave) ?? 0);
+
+            marca.textContent = cantidad;
+            marca.hidden = cantidad === 0;
+        });
+    }
+
+    barraCategorias.addEventListener('click', (evento) => {
+        const boton = evento.target.closest('button');
+
+        if (boton) {
+            categoria = boton.dataset.clave;
+            filtrar();
+        }
+    });
+
+    buscador.addEventListener('input', filtrar);
+
+    $('[data-ver-todos]').addEventListener('click', () => {
+        categoria = 'todas';
+        buscador.value = '';
+        filtrar();
+    });
 
     const pedidoCambio = () => {
         operacion = null;
@@ -381,6 +469,8 @@ function iniciarCaja(raiz) {
         escaner.detener();
         vaciar();
         formularioPago.reset();
+        buscador.value = '';
+        filtrar();
         sinConfirmar = false;
         avisar(null);
 
@@ -585,4 +675,9 @@ function iniciarCaja(raiz) {
     window.setInterval(consultarCatalogo, 60000);
 
     dibujarProductos();
+}
+
+// Para buscar sin importar mayúsculas ni tildes.
+function sinAcentos(texto) {
+    return texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 }

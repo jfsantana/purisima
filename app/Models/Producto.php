@@ -11,6 +11,7 @@ class Producto extends Model
     protected $fillable = [
         'evento_id',
         'puesto_id',
+        'categoria_id',
         'nombre',
         'precio',
         'activo',
@@ -19,6 +20,7 @@ class Producto extends Model
     protected $casts = [
         'evento_id' => 'integer',
         'puesto_id' => 'integer',
+        'categoria_id' => 'integer',
         'precio' => 'decimal:2',
         'activo' => 'boolean',
     ];
@@ -31,6 +33,11 @@ class Producto extends Model
     public function puesto(): BelongsTo
     {
         return $this->belongsTo(Puesto::class);
+    }
+
+    public function categoria(): BelongsTo
+    {
+        return $this->belongsTo(Categoria::class);
     }
 
     public function ventaItems(): HasMany

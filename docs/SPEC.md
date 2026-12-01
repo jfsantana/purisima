@@ -24,6 +24,7 @@ El sistema es **Multiempresa** (múltiples iglesias u organizaciones) y **Multie
 ### 3.1. Pre-evento (Administración e Impresión)
 1. El `admin` configura la empresa (incluyendo carga de logo en `storage/app/public/logos`) y marca un evento como `activo = true`. Opcionalmente fija su `fecha_vencimiento` (ver §3.6).
 2. Configura los **Puestos** (ej. *Puesto 1 - Comida*, *Puesto 2 - Tómbola*, *Puesto 3 - Bebidas*) y los **Productos** (cada producto pertenece obligatoriamente a un `puesto_id`).
+   - Cada producto puede tener una **categoría** (Comidas, Bebidas, Artículos religiosos…). El `admin` las crea y ordena en *Productos → Categorías*; no se elimina una categoría con productos. El listado de productos se pagina y se filtra por categoría y nombre.
 3. Genera lotes de `N` tarjetas QR en estado `virgen`.
    - **Formato de código:** 6 caracteres alfanuméricos en mayúsculas sin caracteres ambiguos (excluir `0`, `O`, `1`, `I`, `L`).
    - **Contenido del QR:** URL pública `https://{dominio}/t/{codigo}`.
@@ -33,6 +34,7 @@ El sistema es **Multiempresa** (múltiples iglesias u organizaciones) y **Multie
 > **Sin integración de pagos:** la aplicación **NO** se conecta a ninguna pasarela de pagos ni a terminales de punto de venta bancario. El cobro se gestiona y verifica **manualmente, por fuera del sistema**; la aplicación solo registra lo que el cajero confirma. `metodo_pago` y `referencia` son datos informativos para el cierre de caja (`punto` indica que se cobró en un terminal externo).
 
 1. El cajero arma el carrito tocando los productos activos (de puestos activos) del evento activo. Precios y total se muestran **siempre en dólares ($) y en bolívares (Bs.)** según `eventos.tasa_cambio`, con la tasa aplicada a la vista.
+   - La caja filtra por **categoría** y luego por nombre (sin distinguir tildes). Los productos sin categoría aparecen en «Otros»; el pedido y el total incluyen también lo que el filtro oculta.
 2. Ingresa el `nombre_cliente` y selecciona el `metodo_pago` (`efectivo`, `divisas`, `pago_movil`, `punto`) más `referencia` opcional.
 3. Escanea el QR de la tarjeta con la cámara (`html5-qrcode`) o ingresa el código manual de 6 caracteres.
 4. Cobra y verifica el pago por fuera del sistema y presiona un único botón de confirmación (ej. **"Confirmar Pago y Activar Tarjeta"**). Con esa acción el sistema registra el pago como completado y vincula el QR al pedido. **Antes de la confirmación no se guarda nada** y no existen pagos pendientes: cada registro en `pagos` es un pago ya confirmado por el cajero.
@@ -113,7 +115,8 @@ El sistema es **Multiempresa** (múltiples iglesias u organizaciones) y **Multie
 2. **`eventos`**: `id (PK)`, `empresa_id (FK -> empresas.id)`, `nombre`, `fecha_evento`, `fecha_vencimiento (datetime nullable)`, `tasa_cambio`, `activo`, `timestamps`.
 3. **`puestos`**: `id (PK)`, `evento_id (FK -> eventos.id)`, `nombre`, `ubicacion`, `activo`, `timestamps`.
 4. **`users`** *(nativa de Laravel extendida)*: `id (PK)`, `empresa_id (FK nullable -> empresas.id)`, `name`, `usuario (UNIQUE)`, `email (nullable)`, `password`, `rol (ENUM: superadmin, admin, caja, puesto)`, `puesto_id (FK nullable -> puestos.id)`, `activo`, `timestamps`.
-5. **`productos`**: `id (PK)`, `evento_id (FK -> eventos.id)`, `puesto_id (FK -> puestos.id)`, `nombre`, `precio`, `activo`, `timestamps`.
+5. **`productos`**: `id (PK)`, `evento_id (FK -> eventos.id)`, `puesto_id (FK -> puestos.id)`, `categoria_id (FK nullable -> categorias.id)`, `nombre`, `precio`, `activo`, `timestamps`.
+   - **`categorias`**: `id (PK)`, `empresa_id (FK -> empresas.id)`, `nombre`, `orden`, `UNIQUE(empresa_id, nombre)`, `timestamps`.
 6. **`tarjetas`**: `codigo (PK varchar 10)`, `evento_id (FK -> eventos.id)`, `estado (ENUM: virgen, activa, completada, anulada)`, `nombre_cliente (INDEX)`, `activado_por (FK nullable -> users.id)`, `activado_en`, `timestamps`.
 7. **`venta_items`**: `id (PK)`, `tarjeta_codigo (FK -> tarjetas.codigo)`, `producto_id (FK -> productos.id)`, `cantidad_comprada`, `cantidad_retirada`, `precio_unitario`, `UNIQUE(tarjeta_codigo, producto_id)`, `timestamps`.
 8. **`pagos`**: `id (PK)`, `tarjeta_codigo (FK -> tarjetas.codigo)`, `usuario_id (FK -> users.id)`, `monto`, `metodo_pago (ENUM: efectivo, divisas, pago_movil, punto)`, `referencia`, `operacion (uuid, UNIQUE, nullable)`, `timestamps`. `monto` en dólares.
@@ -141,6 +144,7 @@ El sistema es **Multiempresa** (múltiples iglesias u organizaciones) y **Multie
 | `/admin/eventos` | `RESOURCE` | `admin`, `superadmin` | Gestión de eventos |
 | `/admin/puestos` | `RESOURCE` | `admin`, `superadmin` | Gestión de puestos |
 | `/admin/productos` | `RESOURCE` | `admin`, `superadmin` | Gestión de productos |
+| `/admin/categorias` | `RESOURCE` | `admin`, `superadmin` | Categorías de producto (crear, ordenar, renombrar) |
 | `/admin/usuarios` | `RESOURCE` | `admin`, `superadmin` | Gestión de staff y roles |
 | `/admin/tarjetas/generar` | `POST` | `admin`, `superadmin` | Genera lote de N tarjetas vírgenes |
 | `/admin/tarjetas/imprimir` | `GET` | `admin`, `superadmin` | Vista imprimible `@media print` |

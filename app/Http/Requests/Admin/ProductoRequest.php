@@ -22,10 +22,13 @@ class ProductoRequest extends FormRequest
 
     public function rules(): array
     {
-        $evento = $this->attributes->get('empresa')->eventoActivo;
+        $empresa = $this->attributes->get('empresa');
+        $evento = $empresa->eventoActivo;
 
         return [
             'nombre' => ['required', 'string', 'max:255'],
+            // Opcional, y solo categorías de la propia empresa.
+            'categoria_id' => ['nullable', 'integer', Rule::exists('categorias', 'id')->where('empresa_id', $empresa->id)],
             // El puesto debe pertenecer al evento activo de la empresa.
             'puesto_id' => ['required', 'integer', Rule::exists('puestos', 'id')->where('evento_id', $evento?->id)],
             'precio' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999.99'],

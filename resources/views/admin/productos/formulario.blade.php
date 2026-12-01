@@ -11,6 +11,17 @@
 
         <x-entrada nombre="nombre" etiqueta="Nombre del producto" :valor="$producto->nombre" placeholder="Ej. Porción de torta" maxlength="255" required />
 
+        <x-campo nombre="categoria_id" etiqueta="Categoría" :ayuda="$categorias->isEmpty() ? 'Todavía no hay categorías: créalas en Productos → Categorías.' : 'Sirve para filtrar en la caja.'">
+            <select id="categoria_id" name="categoria_id" class="campo" @error('categoria_id') aria-invalid="true" @enderror>
+                <option value="">Sin categoría</option>
+                @foreach ($categorias as $categoria)
+                    <option value="{{ $categoria->id }}" @selected((string) old('categoria_id', $producto->categoria_id) === (string) $categoria->id)>
+                        {{ $categoria->nombre }}
+                    </option>
+                @endforeach
+            </select>
+        </x-campo>
+
         <x-campo nombre="puesto_id" etiqueta="Se retira en">
             <select id="puesto_id" name="puesto_id" class="campo" required @error('puesto_id') aria-invalid="true" @enderror>
                 <option value="">Elige un puesto…</option>
@@ -26,6 +37,6 @@
 
         <x-interruptor nombre="activo" etiqueta="Disponible para la venta" :marcado="$producto->activo" />
 
-        <x-acciones-formulario :cancelar="route('admin.productos.index')" />
+        <x-acciones-formulario :cancelar="$listado" />
     </form>
 </x-layouts.app>

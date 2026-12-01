@@ -42,6 +42,7 @@ return [
         'tasa' => 'tasa',
         'total' => 'total',
         'cantidad' => 'cantidad',
+        'categoria_id' => 'categoría',
         'item_id' => 'producto',
         'color_primario' => 'color principal',
         'color_secundario' => 'color de acento',

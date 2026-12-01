@@ -71,6 +71,26 @@
 
             <section id="panel-vender" role="tabpanel" aria-labelledby="tab-vender" data-panel="vender">
                 <h1 class="sr-only">Armar el pedido</h1>
+
+                {{-- Primero el tipo de producto, después el nombre. --}}
+                <div class="mb-3 space-y-2" data-filtros>
+                    <div role="group" aria-label="Categorías" class="flex flex-wrap gap-1.5 sm:gap-2" data-categorias hidden></div>
+                    <label for="buscar-producto" class="sr-only">Buscar producto por nombre</label>
+                    <input id="buscar-producto" type="search" class="campo min-h-12 text-base" placeholder="Buscar producto…" autocomplete="off" enterkeyhint="search">
+                </div>
+
+                <template data-plantilla-categoria>
+                    <button type="button" class="btn btn-secundario max-w-full grow gap-1 px-2 text-xs leading-tight sm:gap-2 sm:px-3 sm:text-sm aria-pressed:border-stone-900 aria-pressed:bg-acento aria-pressed:text-acento-contraste">
+                        <span class="min-w-0 wrap-break-word" data-nombre></span>
+                        <span class="rounded-full bg-stone-900 px-2 py-0.5 text-xs text-white" data-marcados hidden></span>
+                    </button>
+                </template>
+
+                <div class="panel mb-3 space-y-3 text-center" data-sin-coincidencias hidden>
+                    <p class="font-bold">No hay productos con ese nombre en esta categoría.</p>
+                    <button type="button" class="btn btn-secundario w-full" data-ver-todos>Ver todos los productos</button>
+                </div>
+
                 <ul class="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4" data-productos></ul>
                 <p class="panel text-center font-bold" data-sin-productos hidden>
                     Este evento no tiene productos disponibles. Pide al administrador que los active.

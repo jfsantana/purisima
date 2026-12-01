@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\Categoria;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Route as Rutas;
 use Illuminate\Support\Str;
@@ -17,6 +18,8 @@ class RutasAdminTest extends CasoAdmin
             'puesto' => $this->evento->puestos()->first()->id,
             'producto' => $this->evento->productos()->first()->id,
             'usuario' => $this->usuario('caja')->id,
+            'categoria' => Categoria::firstOrCreate(['empresa_id' => $this->purisima->id, 'nombre' => 'Comidas'])->id,
+            'direccion' => 'arriba',
         ];
 
         return collect(Rutas::getRoutes()->getRoutes())

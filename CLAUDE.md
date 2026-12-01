@@ -54,7 +54,8 @@ Sistema web de puntos de venta y control de entregas mediante tarjetas físicas 
 - `eventos`: `id`, `empresa_id` (FK), `nombre`, `fecha_evento`, `fecha_vencimiento` (datetime nullable), `tasa_cambio` (decimal 10,2), `activo`, timestamps.
 - `puestos`: `id`, `evento_id` (FK), `nombre`, `ubicacion`, `activo`, timestamps.
 - `users`: tabla nativa de Laravel + `empresa_id` (FK nullable), `usuario` (unique), `email` (opcional), `rol` (`superadmin`, `admin`, `caja`, `puesto`), `puesto_id` (FK nullable), `activo`.
-- `productos`: `id`, `evento_id` (FK), `puesto_id` (FK), `nombre`, `precio`, `activo`, timestamps.
+- `categorias`: `id`, `empresa_id` (FK), `nombre` (único por empresa), `orden`, timestamps. Tipos de producto administrables; sirven para todos los eventos de la empresa.
+- `productos`: `id`, `evento_id` (FK), `puesto_id` (FK), `categoria_id` (FK nullable), `nombre`, `precio`, `activo`, timestamps. La categoría es para filtrar (panel y caja); el puesto indica dónde se retira.
 - `tarjetas`: `codigo` (PK varchar 10), `evento_id` (FK), `estado` (`virgen`, `activa`, `completada`, `anulada`), `nombre_cliente`, `activado_por` (FK users), `activado_en`, timestamps.
 - `venta_items`: `id`, `tarjeta_codigo` (FK), `producto_id` (FK), `cantidad_comprada`, `cantidad_retirada` (default 0), `precio_unitario`, unique(`tarjeta_codigo`, `producto_id`), timestamps.
 - `pagos`: `id`, `tarjeta_codigo` (FK), `usuario_id` (FK), `monto`, `metodo_pago` (`efectivo`, `divisas`, `pago_movil`, `punto`), `referencia`, `operacion` (uuid único: evita registrar dos veces el mismo cobro), timestamps. `monto` se guarda en dólares ($).
