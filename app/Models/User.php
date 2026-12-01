@@ -39,6 +39,35 @@ class User extends Authenticatable
         'activo' => 'boolean',
     ];
 
+    /** Nombre de la ruta principal de cada rol. */
+    public function rutaInicio(): string
+    {
+        return match ($this->rol) {
+            'superadmin', 'admin' => 'admin.dashboard',
+            'caja' => 'caja.index',
+            'puesto' => 'puesto.index',
+        };
+    }
+
+    public function etiquetaRol(): string
+    {
+        return match ($this->rol) {
+            'superadmin' => 'Superadministrador',
+            'admin' => 'Administrador',
+            'caja' => 'Caja',
+            'puesto' => 'Puesto',
+        };
+    }
+
+    /**
+     * El usuario debe estar activo y, salvo el superadmin,
+     * pertenecer a una empresa activa.
+     */
+    public function puedeIngresar(): bool
+    {
+        return $this->activo && ($this->rol === 'superadmin' || (bool) $this->empresa?->activo);
+    }
+
     public function empresa(): BelongsTo
     {
         return $this->belongsTo(Empresa::class);

@@ -85,7 +85,7 @@ Sistema web de puntos de venta y control de entregas mediante tarjetas físicas 
 ## 8. Plan de Implementación por Fases
 Trabajar estrictamente una fase a la vez y validar antes de avanzar:
 - [x] **Fase 1:** Migraciones, Modelos Eloquent con relaciones y Seeder inicial (`Parroquia La Purísima`, evento activo, puestos, productos y usuarios de prueba).
-- [ ] **Fase 2:** Layout responsive alegre con branding/logo dinámico, Login (usuario + PIN/contraseña) y Middleware de roles.
+- [x] **Fase 2:** Layout responsive alegre con branding/logo dinámico, Login (usuario + PIN/contraseña) y Middleware de roles.
 - [ ] **Fase 3:** Panel Admin (CRUD Empresas con subida de logo, Eventos, Puestos, Productos y Staff).
 - [ ] **Fase 4:** Generador de lotes QR imprimibles (`@media print`) y Vista pública `/t/{codigo}`.
 - [ ] **Fase 5:** Módulo de Caja (POS táctil, escáner `html5-qrcode`, recargas, pagos y buscador por nombre).
