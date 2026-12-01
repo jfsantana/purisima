@@ -52,6 +52,7 @@
         }
 
         .tarjeta-marco {
+            position: relative;
             box-sizing: border-box;
             display: flex;
             flex: 1;
@@ -114,6 +115,9 @@
             font-style: italic;
             line-height: 1.2;
         }
+
+        /* Crédito de VeneCode en la esquina; gris neutro para no usar tinta de color. */
+        .tarjeta-credito { position: absolute; right: 8px; bottom: 2px; color: #999999; font-size: 7px; font-weight: 600; line-height: 1; }
 
         .solo-impresion { display: none; }
 
@@ -208,6 +212,7 @@
                                     <p class="tarjeta-mensaje">{{ $empresa->mensaje_ticket }}</p>
                                 @endif
                             </div>
+                            <p class="tarjeta-credito">venecode.com</p>
                         </div>
                     </article>
                 @endforeach

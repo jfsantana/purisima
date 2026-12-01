@@ -20,6 +20,8 @@
         </header>
 
         {{ $slot }}
+
+        <x-venecode.pie />
     </main>
 </body>
 </html>

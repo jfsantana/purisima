@@ -61,6 +61,8 @@
         <x-alertas />
 
         {{ $slot }}
+
+        <x-venecode.pie />
     </main>
 
     {{-- Barra inferior en celulares, al alcance del pulgar --}}

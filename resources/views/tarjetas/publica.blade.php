@@ -158,6 +158,9 @@
                 </p>
             @endif
         </div>
+
+        {{-- Fuera de la zona que se refresca sola, y siempre al final. --}}
+        <x-venecode.credito class="mt-6" />
     </main>
 </body>
 </html>

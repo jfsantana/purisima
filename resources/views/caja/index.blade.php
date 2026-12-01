@@ -14,7 +14,7 @@
     ];
 @endphp
 
-<x-layouts.pos titulo="Caja">
+<x-layouts.pos titulo="Caja" :espacio-inferior="! $bloqueo">
     @unless ($bloqueo)
         <x-slot:barra>
             <div class="mx-auto max-w-5xl space-y-2 px-3 pb-2">
@@ -54,7 +54,7 @@
             <p>Un administrador debe activar un evento para empezar a vender.</p>
         </x-vacio>
     @else
-        <div data-caja class="pb-52">
+        <div data-caja>
             {{-- Resultado del último cobro --}}
             <div role="status" aria-live="assertive" class="mb-3 rounded-2xl bg-emerald-700 p-4 text-white shadow-lg" data-exito hidden>
                 <p class="text-lg leading-snug font-extrabold" data-exito-mensaje></p>

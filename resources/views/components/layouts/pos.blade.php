@@ -2,7 +2,8 @@
     Pantalla de trabajo a pantalla completa: encabezado compacto, sin barra inferior,
     para dejar todo el alto a la operación.
 --}}
-@props(['titulo'])
+{{-- `espacioInferior`: la pantalla tiene una barra fija abajo y el pie no debe quedar tapado. --}}
+@props(['titulo', 'espacioInferior' => false])
 
 @php $usuario = auth()->user(); @endphp
 
@@ -48,5 +49,7 @@
 
         {{ $slot }}
     </main>
+
+    <x-venecode.pie @class(['px-3 pt-2', 'pb-52' => $espacioInferior, 'pb-3' => ! $espacioInferior]) />
 </body>
 </html>
