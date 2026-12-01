@@ -24,7 +24,7 @@
 
     /* Todos los botones miden al menos 48px de alto para usarse con el pulgar. */
     .btn {
-        @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 text-base font-extrabold transition select-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-stone-900 active:scale-[.98];
+        @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 text-base font-extrabold transition select-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-stone-900 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100;
     }
 
     .btn-primario {

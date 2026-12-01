@@ -2,6 +2,9 @@
 
 // Solo las reglas que usa la aplicación.
 return [
+    'array' => 'El campo :attribute no es válido.',
+    'distinct' => 'Hay un valor repetido en :attribute.',
+    'uuid' => 'El campo :attribute no es válido.',
     'alpha_dash' => 'El campo :attribute solo admite letras, números, guiones y guiones bajos (sin espacios ni acentos).',
     'boolean' => 'El campo :attribute no es válido.',
     'date_format' => 'Escribe una fecha válida en :attribute.',
@@ -30,10 +33,21 @@ return [
 
     'attributes' => [
         'activo' => 'activo',
+        'codigo' => 'código',
+        'items' => 'pedido',
+        'metodo_pago' => 'método de pago',
+        'nombre_cliente' => 'nombre del cliente',
+        'operacion' => 'operación',
+        'referencia' => 'referencia',
+        'tasa' => 'tasa',
+        'total' => 'total',
+        'cantidad' => 'cantidad',
+        'item_id' => 'producto',
         'color_primario' => 'color principal',
         'color_secundario' => 'color de acento',
         'email' => 'correo',
         'fecha_evento' => 'fecha',
+        'fecha_vencimiento' => 'fecha de vencimiento',
         'logo' => 'logo',
         'mensaje_ticket' => 'frase de las tarjetas',
         'name' => 'nombre',

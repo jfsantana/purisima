@@ -17,7 +17,7 @@ class RolesTest extends TestCase
     public static function matriz(): array
     {
         $casos = [
-            'superadmin' => ['/admin/dashboard' => null, '/caja' => '/admin/dashboard', '/puesto' => '/admin/dashboard'],
+            'superadmin' => ['/admin/dashboard' => null, '/caja' => '/admin/dashboard', '/puesto' => null],
             'admin' => ['/admin/dashboard' => null, '/caja' => null, '/puesto' => null],
             'caja' => ['/admin/dashboard' => '/caja', '/caja' => null, '/puesto' => '/caja'],
             'puesto1' => ['/admin/dashboard' => '/puesto', '/caja' => '/puesto', '/puesto' => null],
@@ -93,7 +93,9 @@ class RolesTest extends TestCase
     public function test_avisa_si_el_puesto_no_es_del_evento_activo(): void
     {
         $usuario = User::where('usuario', 'puesto1')->first();
-        $usuario->puesto->evento->update(['activo' => false]);
+        $evento = $usuario->puesto->evento;
+        $evento->update(['activo' => false]);
+        $evento->empresa->eventos()->create(['nombre' => 'Otro evento', 'fecha_evento' => '2027-01-10', 'activo' => true]);
 
         $this->actingAs($usuario)
             ->get('/puesto')

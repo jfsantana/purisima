@@ -22,7 +22,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer(
-            ['components.layouts.app', 'components.layouts.guest'],
+            ['components.layouts.app', 'components.layouts.guest', 'components.layouts.pos'],
             fn ($view) => $view->with('marca', Marca::actual(request())),
         );
     }

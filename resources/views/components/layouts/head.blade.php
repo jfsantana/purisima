@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="{{ $marca->primario }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $titulo }} · {{ $marca->nombre }}</title>
 
     @fonts

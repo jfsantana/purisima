@@ -27,6 +27,21 @@ class VentaItem extends Model
         'precio_unitario' => 'decimal:2',
     ];
 
+    public function cantidadPendiente(): int
+    {
+        return max(0, $this->cantidad_comprada - $this->cantidad_retirada);
+    }
+
+    /** `pendiente` (nada retirado), `parcial` o `retirado` (todo). */
+    public function estadoRetiro(): string
+    {
+        return match (true) {
+            $this->cantidadPendiente() === 0 => 'retirado',
+            $this->cantidad_retirada > 0 => 'parcial',
+            default => 'pendiente',
+        };
+    }
+
     public function tarjeta(): BelongsTo
     {
         return $this->belongsTo(Tarjeta::class, 'tarjeta_codigo', 'codigo');

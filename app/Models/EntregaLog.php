@@ -13,6 +13,7 @@ class EntregaLog extends Model
         'venta_item_id',
         'usuario_id',
         'cantidad_entregada',
+        'operacion',
     ];
 
     protected $casts = [

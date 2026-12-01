@@ -1,11 +1,63 @@
 // Confirmación para formularios sensibles (p. ej. cerrar sesión con un toque accidental).
 document.addEventListener('submit', (evento) => {
-    const mensaje = evento.target.dataset.confirmar;
+    // El botón pulsado puede traer su propio mensaje.
+    const mensaje = evento.submitter?.dataset.confirmar ?? evento.target.dataset.confirmar;
 
     if (mensaje && !window.confirm(mensaje)) {
         evento.preventDefault();
+
+        return;
+    }
+
+    // Evita crear dos lotes con un doble toque. Se espera a que el navegador tome los datos.
+    if (evento.target.hasAttribute('data-una-vez')) {
+        window.setTimeout(() => {
+            evento.target.querySelectorAll('button').forEach((boton) => { boton.disabled = true; });
+        });
     }
 });
+
+// Al volver con "atrás", los botones deben quedar utilizables.
+window.addEventListener('pageshow', () => {
+    document.querySelectorAll('[data-una-vez] button').forEach((boton) => { boton.disabled = false; });
+});
+
+// Consulta pública: refresca el pedido sin recargar la página. Si no hay señal,
+// se conserva lo que ya está en pantalla (el cliente la muestra en los puestos).
+if (document.querySelector('[data-en-vivo]')) {
+    let ultima = Date.now();
+
+    const actualizar = async (esperaMinima) => {
+        const contenido = document.querySelector('[data-contenido]');
+
+        if (!contenido.hasAttribute('data-en-vivo') || document.visibilityState !== 'visible' || Date.now() - ultima < esperaMinima) {
+            return;
+        }
+
+        ultima = Date.now();
+
+        try {
+            const respuesta = await fetch(window.location.href, { cache: 'no-store' });
+
+            if (!respuesta.ok) {
+                return;
+            }
+
+            const pagina = new DOMParser().parseFromString(await respuesta.text(), 'text/html');
+            const nuevo = pagina.querySelector('[data-contenido]');
+
+            if (nuevo) {
+                contenido.replaceWith(nuevo);
+            }
+        } catch {
+            // Sin conexión: se reintenta en la siguiente vuelta.
+        }
+    };
+
+    window.setInterval(() => actualizar(30000), 5000);
+    // Al volver a la pestaña (p. ej. después de retirar en un puesto) se refresca antes.
+    document.addEventListener('visibilitychange', () => actualizar(5000));
+}
 
 // Si un logo no carga, se muestran las iniciales de la empresa.
 document.querySelectorAll('img[data-logo]').forEach((imagen) => {

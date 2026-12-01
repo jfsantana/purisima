@@ -117,20 +117,21 @@ final class Marca
     /** Texto claro u oscuro, según cuál contraste más con el fondo (fórmula WCAG). */
     private static function contraste(string $fondo): string
     {
-        $luminancia = function (string $hex): float {
-            [$r, $g, $b] = array_map(function (string $canal): float {
-                $c = hexdec($canal) / 255;
-
-                return $c <= 0.04045 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4;
-            }, str_split(substr($hex, 1), 2));
-
-            return 0.2126 * $r + 0.7152 * $g + 0.0722 * $b;
-        };
-
-        $base = $luminancia($fondo) + 0.05;
-        $conClaro = ($luminancia(self::TEXTO_CLARO) + 0.05) / $base;
-        $conOscuro = $base / ($luminancia(self::TEXTO_OSCURO) + 0.05);
+        $base = self::luminancia($fondo) + 0.05;
+        $conClaro = (self::luminancia(self::TEXTO_CLARO) + 0.05) / $base;
+        $conOscuro = $base / (self::luminancia(self::TEXTO_OSCURO) + 0.05);
 
         return $conClaro >= $conOscuro ? self::TEXTO_CLARO : self::TEXTO_OSCURO;
+    }
+
+    private static function luminancia(string $hex): float
+    {
+        [$r, $g, $b] = array_map(function (string $canal): float {
+            $c = hexdec($canal) / 255;
+
+            return $c <= 0.04045 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4;
+        }, str_split(substr($hex, 1), 2));
+
+        return 0.2126 * $r + 0.7152 * $g + 0.0722 * $b;
     }
 }

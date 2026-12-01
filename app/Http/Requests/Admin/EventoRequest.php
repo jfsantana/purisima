@@ -24,7 +24,17 @@ class EventoRequest extends FormRequest
         return [
             'nombre' => ['required', 'string', 'max:255'],
             'fecha_evento' => ['required', 'date_format:Y-m-d'],
+            // Formato de <input type="datetime-local">. No puede vencer antes del día del evento.
+            'fecha_vencimiento' => ['nullable', 'date_format:Y-m-d\TH:i,Y-m-d\TH:i:s', 'after_or_equal:fecha_evento'],
             'tasa_cambio' => ['nullable', 'numeric', 'decimal:0,2', 'min:0.01', 'max:99999999.99'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'fecha_vencimiento.date_format' => 'Escribe una fecha y hora de vencimiento válidas.',
+            'fecha_vencimiento.after_or_equal' => 'El vencimiento no puede ser anterior al día del evento.',
         ];
     }
 

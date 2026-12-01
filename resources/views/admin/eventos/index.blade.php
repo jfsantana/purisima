@@ -29,10 +29,26 @@
                 @foreach ($eventos as $evento)
                     <tr @class(['border-emerald-600! border-2!' => $evento->activo])>
                         <td class="tabla-titulo">{{ $evento->nombre }}</td>
-                        <td data-label="Fecha"><span>{{ $evento->fecha_evento->format('d/m/Y') }}</span></td>
+                        <td data-label="Fecha">
+                            <span>
+                                {{ $evento->fecha_evento->format('d/m/Y') }}
+                                @if ($evento->fecha_vencimiento)
+                                    <span @class(['block text-sm', 'font-extrabold text-red-700' => $evento->estaVencido(), 'font-semibold text-stone-600' => ! $evento->estaVencido()])>
+                                        {{ $evento->estaVencido() ? 'Venció' : 'Vence' }}: {{ $evento->fecha_vencimiento->format('d/m/Y H:i') }}
+                                    </span>
+                                @endif
+                            </span>
+                        </td>
                         <td data-label="Tasa"><span>{{ $evento->tasa_cambio > 1 || $evento->tasa_cambio < 1 ? number_format((float) $evento->tasa_cambio, 2, ',', '.') : 'Sin conversión' }}</span></td>
                         <td data-label="Puestos / productos"><span>{{ $evento->puestos_count }} / {{ $evento->productos_count }}</span></td>
-                        <td data-label="Estado"><x-estado :activo="$evento->activo" si="Evento activo" /></td>
+                        <td data-label="Estado">
+                            <span class="flex flex-wrap justify-end gap-1 lg:justify-start">
+                                <x-estado :activo="$evento->activo" si="Evento activo" />
+                                @if ($evento->estaVencido())
+                                    <span class="inline-block rounded-full bg-red-700 px-3 py-1 text-sm font-extrabold text-white">Vencido</span>
+                                @endif
+                            </span>
+                        </td>
                         <td class="tabla-acciones">
                             <div class="acciones">
                                 @if ($evento->activo)

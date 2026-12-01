@@ -7,12 +7,21 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Pago extends Model
 {
+    /** Valor guardado => nombre en pantalla. */
+    public const METODOS = [
+        'efectivo' => 'Efectivo',
+        'divisas' => 'Divisas',
+        'pago_movil' => 'Pago móvil',
+        'punto' => 'Punto de venta',
+    ];
+
     protected $fillable = [
         'tarjeta_codigo',
         'usuario_id',
         'monto',
         'metodo_pago',
         'referencia',
+        'operacion',
     ];
 
     protected $casts = [

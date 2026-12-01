@@ -18,7 +18,7 @@ final class Menu
         $puesto = ['texto' => 'Despacho', 'ruta' => 'puesto.index', 'activo' => 'puesto.*', 'icono' => 'puesto'];
 
         return match ($usuario->rol) {
-            'superadmin' => [$panel],
+            'superadmin' => [$panel, $puesto],
             'admin' => [$panel, $caja, $puesto],
             'caja' => [$caja],
             'puesto' => [$puesto],
@@ -34,6 +34,7 @@ final class Menu
             ['texto' => 'Puestos', 'ruta' => 'admin.puestos.index', 'activo' => 'admin.puestos.*', 'icono' => 'puesto'],
             ['texto' => 'Productos', 'ruta' => 'admin.productos.index', 'activo' => 'admin.productos.*', 'icono' => 'producto'],
             ['texto' => 'Equipo', 'ruta' => 'admin.usuarios.index', 'activo' => 'admin.usuarios.*', 'icono' => 'equipo'],
+            ['texto' => 'Tarjetas', 'ruta' => 'admin.tarjetas.index', 'activo' => 'admin.tarjetas.*', 'icono' => 'qr'],
         ];
     }
 }
