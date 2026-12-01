@@ -52,7 +52,7 @@ Sistema web de puntos de venta y control de entregas mediante tarjetas físicas 
 - `empresas`: `id`, `nombre`, `slug` (unique), `logo_url`, `color_primario`, `color_secundario`, `mensaje_ticket`, `activo`, timestamps.
 - `eventos`: `id`, `empresa_id` (FK), `nombre`, `fecha_evento`, `tasa_cambio` (decimal 10,2), `activo`, timestamps.
 - `puestos`: `id`, `evento_id` (FK), `nombre`, `ubicacion`, `activo`, timestamps.
-- `users`: tabla nativa de Laravel + `empresa_id` (FK nullable), `usuario` (unique), `rol` (`superadmin`, `admin`, `caja`, `puesto`), `puesto_id` (FK nullable), `activo`.
+- `users`: tabla nativa de Laravel + `empresa_id` (FK nullable), `usuario` (unique), `email` (opcional), `rol` (`superadmin`, `admin`, `caja`, `puesto`), `puesto_id` (FK nullable), `activo`.
 - `productos`: `id`, `evento_id` (FK), `puesto_id` (FK), `nombre`, `precio`, `activo`, timestamps.
 - `tarjetas`: `codigo` (PK varchar 10), `evento_id` (FK), `estado` (`virgen`, `activa`, `completada`, `anulada`), `nombre_cliente`, `activado_por` (FK users), `activado_en`, timestamps.
 - `venta_items`: `id`, `tarjeta_codigo` (FK), `producto_id` (FK), `cantidad_comprada`, `cantidad_retirada` (default 0), `precio_unitario`, unique(`tarjeta_codigo`, `producto_id`), timestamps.
@@ -86,7 +86,7 @@ Sistema web de puntos de venta y control de entregas mediante tarjetas físicas 
 Trabajar estrictamente una fase a la vez y validar antes de avanzar:
 - [x] **Fase 1:** Migraciones, Modelos Eloquent con relaciones y Seeder inicial (`Parroquia La Purísima`, evento activo, puestos, productos y usuarios de prueba).
 - [x] **Fase 2:** Layout responsive alegre con branding/logo dinámico, Login (usuario + PIN/contraseña) y Middleware de roles.
-- [ ] **Fase 3:** Panel Admin (CRUD Empresas con subida de logo, Eventos, Puestos, Productos y Staff).
+- [x] **Fase 3:** Panel Admin (CRUD Empresas con subida de logo, Eventos, Puestos, Productos y Staff).
 - [ ] **Fase 4:** Generador de lotes QR imprimibles (`@media print`) y Vista pública `/t/{codigo}`.
 - [ ] **Fase 5:** Módulo de Caja (POS táctil, escáner `html5-qrcode`, recargas, pagos y buscador por nombre).
 - [ ] **Fase 6:** Módulo de Despacho en Puestos (escáner + descuento parcial/total + aviso de devolución) y Dashboard de Cierre (KPIs + exportar CSV).

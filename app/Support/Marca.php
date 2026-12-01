@@ -64,14 +64,15 @@ final class Marca
     }
 
     /**
-     * 1. La empresa del usuario autenticado.
-     * 2. La indicada con ?empresa=slug o con el subdominio (purisima.dominio.com).
-     * 3. La única empresa activa. Si hay varias y no hay pista, marca genérica.
+     * Con sesión iniciada: la empresa de trabajo (la propia, o la elegida por el superadmin).
+     * Sin sesión:
+     * 1. La indicada con ?empresa=slug o con el subdominio (purisima.dominio.com).
+     * 2. La única empresa activa. Si hay varias y no hay pista, marca genérica.
      */
     private static function resolverEmpresa(Request $request): ?Empresa
     {
-        if ($request->user()?->empresa_id) {
-            return $request->user()->empresa;
+        if ($request->user()) {
+            return EmpresaDeTrabajo::para($request);
         }
 
         $activas = fn () => Empresa::query()->where('activo', true);

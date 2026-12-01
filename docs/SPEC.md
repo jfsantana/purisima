@@ -30,18 +30,21 @@ El sistema es **Multiempresa** (múltiples iglesias u organizaciones) y **Multie
    - **Impresión:** Grilla optimizada en `@media print` para hoja tamaño Carta (10 a 12 tarjetas por hoja) mostrando logo de la empresa, nombre del evento, QR, código legible y `mensaje_ticket`.
 
 ### 3.2. Caja / Punto de Venta (`rol: caja`)
+> **Sin integración de pagos:** la aplicación **NO** se conecta a ninguna pasarela de pagos ni a terminales de punto de venta bancario. El cobro se gestiona y verifica **manualmente, por fuera del sistema**; la aplicación solo registra lo que el cajero confirma. `metodo_pago` y `referencia` son datos informativos para el cierre de caja (`punto` indica que se cobró en un terminal externo).
+
 1. El cajero arma el carrito tocando los productos del evento activo y visualiza el total (y conversión a moneda local si `tasa_cambio > 1`).
 2. Ingresa el `nombre_cliente` y selecciona el `metodo_pago` (`efectivo`, `divisas`, `pago_movil`, `punto`) más `referencia` opcional.
 3. Escanea el QR de la tarjeta con la cámara (`html5-qrcode`) o ingresa el código manual de 6 caracteres.
-4. **Regla de Activación (tarjeta `virgen`):**
+4. Cobra y verifica el pago por fuera del sistema y presiona un único botón de confirmación (ej. **"Confirmar Pago y Activar Tarjeta"**). Con esa acción el sistema registra el pago como completado y vincula el QR al pedido. **Antes de la confirmación no se guarda nada** y no existen pagos pendientes: cada registro en `pagos` es un pago ya confirmado por el cajero.
+5. **Regla de Activación (tarjeta `virgen`):**
    - Cambia `estado` a `activa`, guarda `nombre_cliente`, `activado_por` y `activado_en`.
    - Inserta los ítems en `venta_items` (`cantidad_retirada = 0`) y el pago en `pagos`.
-5. **Regla de Recarga (tarjeta `activa` o `completada`):**
+6. **Regla de Recarga (tarjeta `activa` o `completada`):**
    - Si el cliente ya tiene tarjeta y compra más productos, se permite escanear la misma tarjeta.
    - Si el producto ya existe en `venta_items`, suma la nueva cantidad a `cantidad_comprada`. Si no existe, inserta el nuevo ítem.
    - Si la tarjeta estaba `completada`, vuelve automáticamente a `activa`.
    - Registra el nuevo pago en `pagos`.
-6. **Tarjetas `anulada`:** No se pueden activar ni recargar; el sistema muestra error claro.
+7. **Tarjetas `anulada`:** No se pueden activar ni recargar; el sistema muestra error claro.
 
 ### 3.3. Consulta Pública del Cliente (`GET /t/{codigo}`)
 - Si la tarjeta está `virgen`: muestra pantalla amigable indicando *"Tarjeta lista para activarse en caja"*.
@@ -81,7 +84,7 @@ El sistema es **Multiempresa** (múltiples iglesias u organizaciones) y **Multie
 1. **`empresas`**: `id (PK)`, `nombre`, `slug (UNIQUE)`, `logo_url`, `color_primario`, `color_secundario`, `mensaje_ticket`, `activo`, `timestamps`.
 2. **`eventos`**: `id (PK)`, `empresa_id (FK -> empresas.id)`, `nombre`, `fecha_evento`, `tasa_cambio`, `activo`, `timestamps`.
 3. **`puestos`**: `id (PK)`, `evento_id (FK -> eventos.id)`, `nombre`, `ubicacion`, `activo`, `timestamps`.
-4. **`users`** *(nativa de Laravel extendida)*: `id (PK)`, `empresa_id (FK nullable -> empresas.id)`, `name`, `usuario (UNIQUE)`, `email`, `password`, `rol (ENUM: superadmin, admin, caja, puesto)`, `puesto_id (FK nullable -> puestos.id)`, `activo`, `timestamps`.
+4. **`users`** *(nativa de Laravel extendida)*: `id (PK)`, `empresa_id (FK nullable -> empresas.id)`, `name`, `usuario (UNIQUE)`, `email (nullable)`, `password`, `rol (ENUM: superadmin, admin, caja, puesto)`, `puesto_id (FK nullable -> puestos.id)`, `activo`, `timestamps`.
 5. **`productos`**: `id (PK)`, `evento_id (FK -> eventos.id)`, `puesto_id (FK -> puestos.id)`, `nombre`, `precio`, `activo`, `timestamps`.
 6. **`tarjetas`**: `codigo (PK varchar 10)`, `evento_id (FK -> eventos.id)`, `estado (ENUM: virgen, activa, completada, anulada)`, `nombre_cliente (INDEX)`, `activado_por (FK nullable -> users.id)`, `activado_en`, `timestamps`.
 7. **`venta_items`**: `id (PK)`, `tarjeta_codigo (FK -> tarjetas.codigo)`, `producto_id (FK -> productos.id)`, `cantidad_comprada`, `cantidad_retirada`, `precio_unitario`, `UNIQUE(tarjeta_codigo, producto_id)`, `timestamps`.

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ConEmpresaDeTrabajo;
 use App\Http\Middleware\VerificarRol;
 use Dotenv\Dotenv;
 use Illuminate\Foundation\Application;
@@ -17,7 +18,10 @@ $app = Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['rol' => VerificarRol::class]);
+        $middleware->alias([
+            'rol' => VerificarRol::class,
+            'empresa' => ConEmpresaDeTrabajo::class,
+        ]);
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn (Request $request) => route($request->user()->rutaInicio()));
     })

@@ -28,8 +28,8 @@
             <nav aria-label="Principal" class="hidden items-center gap-2 md:flex">
                 @foreach ($menu as $opcion)
                     <a href="{{ route($opcion['ruta']) }}"
-                       @class(['btn px-4', 'btn-primario' => request()->routeIs($opcion['ruta']), 'btn-secundario' => ! request()->routeIs($opcion['ruta'])])
-                       @if (request()->routeIs($opcion['ruta'])) aria-current="page" @endif>
+                       @class(['btn px-4', 'btn-primario' => request()->routeIs($opcion['activo']), 'btn-secundario' => ! request()->routeIs($opcion['activo'])])
+                       @if (request()->routeIs($opcion['activo'])) aria-current="page" @endif>
                         <x-icono :nombre="$opcion['icono']" class="size-5" />
                         {{ $opcion['texto'] }}
                     </a>
@@ -54,6 +54,10 @@
             </p>
         </div>
 
+        @if (request()->routeIs('admin.*'))
+            <x-admin.nav :empresa="$marca->empresa" />
+        @endif
+
         <x-alertas />
 
         {{ $slot }}
@@ -66,10 +70,10 @@
                 <a href="{{ route($opcion['ruta']) }}"
                    @class([
                        'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-sm font-extrabold',
-                       'bg-marca text-marca-contraste' => request()->routeIs($opcion['ruta']),
-                       'text-stone-700 active:bg-stone-100' => ! request()->routeIs($opcion['ruta']),
+                       'bg-marca text-marca-contraste' => request()->routeIs($opcion['activo']),
+                       'text-stone-700 active:bg-stone-100' => ! request()->routeIs($opcion['activo']),
                    ])
-                   @if (request()->routeIs($opcion['ruta'])) aria-current="page" @endif>
+                   @if (request()->routeIs($opcion['activo'])) aria-current="page" @endif>
                     <x-icono :nombre="$opcion['icono']" class="size-6" />
                     {{ $opcion['texto'] }}
                 </a>

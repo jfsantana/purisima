@@ -21,6 +21,69 @@ document.querySelectorAll('img[data-logo]').forEach((imagen) => {
     }
 });
 
+// Formulario de empresa: muestra el código del color elegido.
+document.querySelectorAll('input[type="color"][data-color]').forEach((entrada) => {
+    entrada.addEventListener('input', () => {
+        entrada.nextElementSibling.textContent = entrada.value.toUpperCase();
+    });
+});
+
+// Formulario de empresa: vista previa del logo y aviso si pesa demasiado (el servidor vuelve a validar).
+const logoEntrada = document.querySelector('[data-logo-entrada]');
+
+if (logoEntrada) {
+    const vista = document.querySelector('[data-logo-vista]');
+    const error = document.querySelector('[data-logo-error]');
+
+    logoEntrada.addEventListener('change', () => {
+        const archivo = logoEntrada.files[0];
+        const demasiadoGrande = Boolean(archivo) && archivo.size > Number(logoEntrada.dataset.maxBytes);
+
+        error.hidden = !demasiadoGrande;
+
+        if (demasiadoGrande) {
+            logoEntrada.value = '';
+        }
+
+        if (vista.src.startsWith('blob:')) {
+            URL.revokeObjectURL(vista.src);
+        }
+
+        vista.hidden = !archivo || demasiadoGrande;
+
+        if (!vista.hidden) {
+            vista.src = URL.createObjectURL(archivo);
+        }
+    });
+}
+
+// Formulario de usuario: el puesto solo se pide a quien tiene ese rol.
+const rol = document.querySelector('[data-rol]');
+const campoPuesto = document.querySelector('[data-campo-puesto]');
+
+if (rol && campoPuesto) {
+    const mostrarPuesto = () => {
+        campoPuesto.hidden = rol.value !== 'puesto';
+    };
+
+    rol.addEventListener('change', mostrarPuesto);
+    mostrarPuesto();
+}
+
+// Botones "Ver / Ocultar" de los campos de clave.
+document.querySelectorAll('[data-ver-clave]').forEach((boton) => {
+    const campo = document.getElementById(boton.getAttribute('aria-controls'));
+
+    boton.hidden = false;
+    boton.addEventListener('click', () => {
+        const mostrar = campo.type === 'password';
+
+        campo.type = mostrar ? 'text' : 'password';
+        boton.setAttribute('aria-pressed', String(mostrar));
+        boton.textContent = mostrar ? 'Ocultar' : 'Ver';
+    });
+});
+
 // Pantalla de acceso: modo contraseña o PIN con teclado numérico grande.
 const acceso = document.querySelector('[data-acceso]');
 
@@ -28,7 +91,6 @@ if (acceso) {
     const campo = acceso.querySelector('[data-clave]');
     const modos = acceso.querySelector('[data-modos]');
     const teclado = acceso.querySelector('[data-teclado]');
-    const ver = acceso.querySelector('[data-ver-clave]');
     const botonesModo = modos.querySelectorAll('[data-modo]');
     const PREFERENCIA = 'modo-acceso';
 
@@ -76,15 +138,6 @@ if (acceso) {
         }
     });
 
-    ver.addEventListener('click', () => {
-        const mostrar = campo.type === 'password';
-
-        campo.type = mostrar ? 'text' : 'password';
-        ver.setAttribute('aria-pressed', String(mostrar));
-        ver.textContent = mostrar ? 'Ocultar' : 'Ver';
-    });
-
     modos.hidden = false;
-    ver.hidden = false;
     aplicarModo(leerPreferencia() === 'pin' ? 'pin' : 'clave');
 }

@@ -29,7 +29,7 @@
                 <div class="flex gap-2">
                     <input id="password" name="password" type="password" class="campo min-w-0 flex-1"
                            maxlength="255" required autocomplete="current-password" data-clave>
-                    <button type="button" class="btn btn-secundario min-h-14 w-24 px-2" aria-pressed="false" data-ver-clave hidden>Ver</button>
+                    <button type="button" class="btn btn-secundario min-h-14 w-24 px-2" aria-pressed="false" aria-controls="password" data-ver-clave hidden>Ver</button>
                 </div>
             </div>
 
