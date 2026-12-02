@@ -208,6 +208,12 @@ function iniciarCaja(raiz) {
         pedidoCambio();
     };
 
+    // «Siguiente cliente»: despeja el aviso del cobro anterior y vuelve al inicio de la pantalla.
+    $('[data-exito-cerrar]').addEventListener('click', () => {
+        $('[data-exito]').hidden = true;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
     $('[data-vaciar]').addEventListener('click', () => {
         if (window.confirm('¿Vaciar el pedido?')) {
             vaciar();

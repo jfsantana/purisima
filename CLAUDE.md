@@ -106,3 +106,4 @@ Trabajar estrictamente una fase a la vez y validar antes de avanzar:
 - No instalar paquetes pesados innecesarios si Laravel nativo o Tailwind lo resuelven limpiamente.
 - Después de crear migraciones o cambios estructurales, verificar sintaxis y ejecutar `php artisan migrate` / `php artisan db:seed` cuando corresponda.
 - Al finalizar cada fase, actualizar el checklist de la sección 8 de este archivo.
+- **Manuales de usuario** en `docs/manuales/` (uno por rol: administrador, caja, puesto y cliente, con PDF y video). Si cambian pantallas, textos o flujos de un rol, actualizar su manual (y avisar que el video queda desactualizado).
